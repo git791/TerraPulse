@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TerraPulse Community Registrar — Register vulnerable households to prioritise disaster assistance in Bengaluru." />
+  <title>TerraPulse — Community Registrar | Vulnerable Household Registration</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- TerraPulse Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <style>
+    /* Registrar-specific extras */
+    .registrar-outer {
+      position: relative;
+      z-index: 1;
+      min-height: calc(100vh - 64px);
+      padding-bottom: var(--space-2xl);
+    }
+
+    .form-section-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin: var(--space-lg) 0 var(--space-md);
+    }
+
+    .form-section-divider span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .form-section-divider::before,
+    .form-section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+
+    @media (max-width: 560px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* Priority badge on submit */
+    .priority-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,212,255,0.05);
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: var(--space-md);
+    }
+
+    .priority-note-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+    /* Success confetti dots */
+    .confetti-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: var(--space-md);
+    }
+
+    .confetti-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: confettiBounce 0.8s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .confetti-dot:nth-child(1) { background: var(--accent-green); animation-delay: 0.1s; }
+    .confetti-dot:nth-child(2) { background: var(--accent); animation-delay: 0.15s; }
+    .confetti-dot:nth-child(3) { background: var(--medium); animation-delay: 0.2s; }
+    .confetti-dot:nth-child(4) { background: var(--low); animation-delay: 0.25s; }
+    .confetti-dot:nth-child(5) { background: var(--accent-purple); animation-delay: 0.3s; }
+
+    @keyframes confettiBounce {
+      0%   { transform: translateY(20px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    /* What happens next */
+    .what-next {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-md) var(--space-lg);
+      margin-top: var(--space-lg);
+      text-align: left;
+    }
+
+    .what-next-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: var(--space-sm);
+    }
+
+    .what-next-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .what-next-item:last-child { border-bottom: none; }
+    .what-next-step {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(0,212,255,0.12);
+      border: 1px solid rgba(0,212,255,0.2);
+      display: grid;
+      place-items: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo" id="logo-reg">
+        <div class="logo-icon">🌏</div>
+        <span class="logo-text">TerraPulse</span>
+      </a>
+      <div class="header-meta">
+        <div class="live-badge">
+          <div class="live-dot"></div>
+          LIVE
+        </div>
+        <div class="header-city">
+          <strong>Community Registrar</strong> — Bengaluru Vulnerable Household Registry
+        </div>
+      </div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html" class="nav-link" id="nav-dash-reg">📡 Dashboard</a>
+        <a href="citizen.html" class="nav-link" id="nav-cit-reg">💬 Citizen Copilot</a>
+        <a href="registrar.html" class="nav-link active" id="nav-reg-reg">📋 Registrar</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Main ─────────────────────────────────────────────── -->
+  <main class="registrar-outer">
+    <div class="registrar-page">
+
+      <!-- Page header -->
+      <div class="registrar-header animate-in">
+        <div style="font-size:3rem;margin-bottom:12px;">🏘️</div>
+        <h1 class="registrar-title">Register Vulnerable Household</h1>
+        <p class="registrar-subtitle">
+          Help us prioritise emergency assistance for those who need it most.<br />
+          This information is used exclusively for disaster response.
+        </p>
+      </div>
+
+      <!-- Form card -->
+      <div class="form-card" id="reg-form-card">
+
+        <!-- SUCCESS STATE (hidden until submission) -->
+        <div class="success-state" id="success-state">
+          <div class="confetti-dots">
+            <div class="confetti-dot"></div>
+            <div class="confetti-dot"></div>
+            <div class="confetti-dot"></div>
+            <div class="confetti-dot"></div>
+            <div class="confetti-dot"></div>
+          </div>
+          <div class="success-checkmark" id="success-checkmark">✓</div>
+          <div class="success-title">Household Registered</div>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin-top:8px;">
+            Registration successful — Household ID:
+          </p>
+          <div class="success-hhid" id="success-hhid">HH-BLR-XXXXXX</div>
+          <p class="success-desc">
+            This household has been added to TerraPulse's Resilience Score model.
+            They will now be <strong style="color:var(--accent)">prioritised</strong> in evacuation planning,
+            resource allocation, and emergency alerts.
+          </p>
+
+          <div class="what-next">
+            <div class="what-next-title">What happens next</div>
+            <div class="what-next-item">
+              <div class="what-next-step">1</div>
+              <div>TerraPulse updates the hex-grid resilience score for this household's zone</div>
+            </div>
+            <div class="what-next-item">
+              <div class="what-next-step">2</div>
+              <div>EOC officers can now see this household in priority evacuation lists</div>
+            </div>
+            <div class="what-next-item">
+              <div class="what-next-step">3</div>
+              <div>Citizen Copilot will offer tailored guidance based on their mobility and medical needs</div>
+            </div>
+          </div>
+
+          <button class="btn-register-another" id="btn-register-another" onclick="resetForm()">
+            + Register Another Household
+          </button>
+        </div>
+
+        <!-- FORM STATE (default visible) -->
+        <form id="reg-form" novalidate>
+
+          <!-- Household head -->
+          <div class="form-section-divider"><span>Household Information</span></div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-name">Household Head / Family Name <span style="color:var(--critical)">*</span></label>
+            <input
+              type="text"
+              id="field-name"
+              class="form-input"
+              placeholder="e.g. Ramesh Kumar or Kumar Family"
+              autocomplete="name"
+              required
+            />
+            <div class="form-error" id="err-name">Please enter the household head's name.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-location">Location / Landmark Description <span style="color:var(--critical)">*</span></label>
+            <input
+              type="text"
+              id="field-location"
+              class="form-input"
+              placeholder="e.g. Near Bellandur Lake, opposite petrol station, Koramangala 5th block"
+              required
+            />
+            <div class="form-error" id="err-location">Please provide a location or landmark description.</div>
+          </div>
+
+          <!-- Needs -->
+          <div class="form-section-divider"><span>Assistance Needs</span></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="field-mobility">Mobility Need</label>
+              <select id="field-mobility" class="form-select">
+                <option value="none">None</option>
+                <option value="wheelchair">Wheelchair user</option>
+                <option value="walking_aid">Walking aid required</option>
+                <option value="bedridden">Bedridden</option>
+                <option value="visual">Visual impairment</option>
+                <option value="hearing">Hearing impairment</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="field-medical">Medical Dependency</label>
+              <select id="field-medical" class="form-select">
+                <option value="none">None</option>
+                <option value="oxygen">Oxygen dependency</option>
+                <option value="dialysis">Dialysis patient</option>
+                <option value="insulin">Insulin dependent</option>
+                <option value="other_medication">Other medication</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Language & Registered by -->
+          <div class="form-section-divider"><span>Registration Details</span></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="field-language">Preferred Language</label>
+              <select id="field-language" class="form-select">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="bn">বাংলা (Bengali)</option>
+                <option value="id">Bahasa Indonesia</option>
+                <option value="fil">Filipino</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="field-registered-by">Registered By (NGO / Worker) <span style="color:var(--critical)">*</span></label>
+              <input
+                type="text"
+                id="field-registered-by"
+                class="form-input"
+                placeholder="e.g. Priya Sharma, Janaagraha"
+                required
+              />
+              <div class="form-error" id="err-registered-by">Please enter the name of the registering worker.</div>
+            </div>
+          </div>
+
+          <!-- Consent -->
+          <div class="form-section-divider"><span>Informed Consent</span></div>
+
+          <div class="consent-box" id="consent-box" onclick="toggleConsent()" role="checkbox" aria-checked="false" tabindex="0">
+            <div class="consent-checkbox" id="consent-checkbox"></div>
+            <div class="consent-text">
+              I confirm this registration is being completed with the household's <strong>informed consent</strong>
+              and that the information provided will be used exclusively for <strong>emergency assistance coordination</strong>.
+              The household understands their data will be stored in the TerraPulse Resilience Registry.
+            </div>
+          </div>
+          <div class="form-error" id="err-consent">Consent is required to register a household.</div>
+
+          <!-- Priority note -->
+          <div class="priority-note">
+            <span class="priority-note-icon">🔒</span>
+            <span>Data is encrypted, anonymised in analytics, and never sold. Accessible only to verified EOC officers and authorised NGO partners.</span>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn-submit" id="btn-submit" aria-label="Register Household">
+            Register Household →
+          </button>
+
+        </form><!-- /reg-form -->
+      </div><!-- /form-card -->
+
+      <!-- Stats widget below form -->
+      <div class="reg-stats-widget" id="reg-stats-widget">
+        <span class="reg-stats-icon">🏘️</span>
+        <div>
+          <div class="reg-stats-count" id="reg-stats-count">—</div>
+          <div class="reg-stats-label">vulnerable households registered in Bengaluru</div>
+        </div>
+        <div style="margin-left:auto;font-size:0.75rem;color:var(--text-muted);text-align:right;">
+          Powered by<br /><strong style="color:var(--accent);">TerraPulse</strong>
+        </div>
+      </div>
+
+    </div><!-- /registrar-page -->
+  </main>
+
+  <!-- Registrar JS -->
+  <script src="js/registrar.js"></script>
+
+</body>
+</html>

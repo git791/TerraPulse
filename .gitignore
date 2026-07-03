@@ -1,0 +1,80 @@
+# ============================================================
+# TerraPulse — .gitignore
+# ============================================================
+
+# --- Secrets / environment ---
+.env
+.env.local
+.env.*.local
+
+# --- Project design documents (keep off public repo) ---
+TerraPulse_PRD.md
+TerraPulse_Technical_Design.md
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+*.cover
+coverage.xml
+
+# --- Google Cloud credentials ---
+*.json
+!frontend/**/*.json
+service-account*.json
+gcp-credentials*.json
+application_default_credentials.json
+
+# --- Node / JS (if any frontend tooling) ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+*.ipynb
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Local DB / scratch data ---
+*.db
+*.sqlite
+*.sqlite3
+data/raw/
+data/cache/
+
+# --- Build artifacts ---
+*.whl
+*.tar.gz

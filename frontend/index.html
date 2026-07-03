@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TerraPulse Ops Command Dashboard — Real-time disaster resilience intelligence for Bengaluru monsoon flood response." />
+  <title>TerraPulse — Ops Command Dashboard | Bengaluru</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- TerraPulse Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Optional: set your Google Maps API key here -->
+  <meta name="google-maps-key" content="" />
+</head>
+<body>
+
+  <!-- Demo mode banner (shown when backend offline) -->
+  <div id="demo-banner" class="demo-banner" style="display:none;">
+    <span>⚡</span>
+    <strong>Demo mode</strong> — backend offline. Displaying sample Bengaluru grid data.
+  </div>
+
+  <!-- ── Header ────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <!-- Logo -->
+      <a href="index.html" class="logo" id="logo">
+        <div class="logo-icon">🌏</div>
+        <span class="logo-text">TerraPulse</span>
+      </a>
+
+      <!-- Meta info -->
+      <div class="header-meta">
+        <div class="live-badge">
+          <div class="live-dot"></div>
+          LIVE
+        </div>
+        <div class="header-city">
+          <strong>Bengaluru Metro</strong> — Monsoon Flood Response
+        </div>
+        <div class="header-updated" id="last-updated-display">
+          Updated just now
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html" class="nav-link active" id="nav-dashboard">
+          <span>📡</span> Dashboard
+        </a>
+        <a href="citizen.html" class="nav-link" id="nav-citizen">
+          <span>💬</span> Citizen Copilot
+        </a>
+        <a href="registrar.html" class="nav-link" id="nav-registrar">
+          <span>📋</span> Registrar
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Main Page Wrapper ─────────────────────────────────── -->
+  <main class="page-wrapper">
+    <div class="dashboard-grid">
+
+      <!-- ══ LEFT COLUMN ══════════════════════════════════════ -->
+      <aside class="dashboard-left">
+
+        <!-- Stats 4-card grid (spans full top) -->
+        <div class="stats-grid" id="stats-grid" style="flex-shrink:0;">
+          <!-- Cards inserted by JS; show skeleton placeholders -->
+          <div class="stat-card accent-cyan" id="stat-total">
+            <div class="stat-icon">🗂️</div>
+            <div class="stat-label">Total Grid Cells</div>
+            <div class="stat-value" id="stat-total-val">—</div>
+            <div class="stat-sub">Bengaluru metro area</div>
+          </div>
+          <div class="stat-card accent-red" id="stat-danger">
+            <div class="stat-icon">🚨</div>
+            <div class="stat-label">Critical / High Risk</div>
+            <div class="stat-value" id="stat-danger-val">—</div>
+            <div class="stat-sub" id="stat-danger-sub">zones active</div>
+          </div>
+          <div class="stat-card accent-yellow" id="stat-medium">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-label">Medium Risk</div>
+            <div class="stat-value" id="stat-medium-val">—</div>
+            <div class="stat-sub">cells under watch</div>
+          </div>
+          <div class="stat-card accent-green" id="stat-hh">
+            <div class="stat-icon">🏠</div>
+            <div class="stat-label">Registered Vulnerable HH</div>
+            <div class="stat-value" id="stat-hh-val">—</div>
+            <div class="stat-sub">households tracked</div>
+          </div>
+        </div>
+
+        <!-- Top Risks panel -->
+        <div class="left-panel" id="top-risks-panel" style="flex:1;min-height:0;">
+          <div class="panel-header">
+            <div class="panel-title">
+              🔴 Top Risk Zones
+            </div>
+            <span class="panel-badge" id="risk-count-badge">Loading…</span>
+          </div>
+          <div class="left-panel-content">
+            <div class="top-risks-list" id="top-risks-list">
+              <!-- Skeleton -->
+              <div class="risk-item">
+                <div class="risk-rank skeleton" style="width:22px;height:22px;border-radius:50%;"></div>
+                <div class="risk-info">
+                  <div class="skeleton skeleton-text" style="width:80%;"></div>
+                  <div class="skeleton skeleton-text" style="width:60%;"></div>
+                </div>
+              </div>
+              <div class="risk-item">
+                <div class="risk-rank skeleton" style="width:22px;height:22px;border-radius:50%;"></div>
+                <div class="risk-info">
+                  <div class="skeleton skeleton-text" style="width:70%;"></div>
+                  <div class="skeleton skeleton-text" style="width:50%;"></div>
+                </div>
+              </div>
+              <div class="risk-item">
+                <div class="risk-rank skeleton" style="width:22px;height:22px;border-radius:50%;"></div>
+                <div class="risk-info">
+                  <div class="skeleton skeleton-text" style="width:75%;"></div>
+                  <div class="skeleton skeleton-text" style="width:55%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </aside><!-- /dashboard-left -->
+
+      <!-- ══ CENTER COLUMN ════════════════════════════════════ -->
+      <section class="dashboard-center">
+
+        <!-- Map container -->
+        <div class="map-container" id="map-container" style="flex:1;min-height:500px;">
+          <div id="map"></div>
+
+          <!-- Legend overlay -->
+          <div class="map-overlay-badge" id="map-legend">
+            <div class="map-legend-item"><div class="legend-dot" style="background:#ff3b3b;box-shadow:0 0 6px #ff3b3b;"></div>Critical</div>
+            <div class="map-legend-item"><div class="legend-dot" style="background:#ff8c00;box-shadow:0 0 6px #ff8c00;"></div>High</div>
+            <div class="map-legend-item"><div class="legend-dot" style="background:#ffd700;"></div>Medium</div>
+            <div class="map-legend-item"><div class="legend-dot" style="background:#00c896;box-shadow:0 0 6px #00c896;"></div>Low</div>
+          </div>
+        </div>
+
+      </section><!-- /dashboard-center -->
+
+      <!-- ══ RIGHT COLUMN ══════════════════════════════════════ -->
+      <aside class="dashboard-right">
+
+        <div class="right-panel" id="ops-chat-panel">
+          <!-- Chat header -->
+          <div class="chat-header">
+            <h3>
+              <span>🤖</span>
+              Ops Copilot
+              <span class="chat-model-badge">Gemini</span>
+            </h3>
+            <div class="live-badge" style="font-size:0.65rem;padding:2px 8px 2px 6px;">
+              <div class="live-dot" style="width:6px;height:6px;"></div>
+              EOC
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div class="chat-messages" id="chat-messages" role="log" aria-live="polite"></div>
+
+          <!-- Input area -->
+          <div class="chat-input-area">
+            <div class="chat-input-row">
+              <textarea
+                id="ops-chat-input"
+                class="chat-input"
+                placeholder="Ask about risk zones, evacuation priorities, resource allocation…"
+                rows="1"
+                maxlength="1000"
+                aria-label="Message to Ops Copilot"
+              ></textarea>
+              <button class="send-btn" id="ops-send-btn" aria-label="Send message" title="Send">
+                ➤
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </aside><!-- /dashboard-right -->
+
+    </div><!-- /dashboard-grid -->
+  </main>
+
+  <!-- ── HITL Confirmation Modal ──────────────────────────── -->
+  <div class="modal-overlay" id="hitl-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-warning-icon">⚠️</div>
+      <div class="modal-title" id="modal-title">Officer Confirmation Required</div>
+      <div class="modal-subtitle">
+        This action requires explicit authorisation from a verified EOC officer.<br />
+        Please review the proposed action carefully before proceeding.
+      </div>
+
+      <div class="modal-action-box" id="modal-action-box">
+        <div class="modal-action-label">Pending Action</div>
+        <div id="modal-action-text">Loading action details…</div>
+      </div>
+
+      <div class="modal-buttons">
+        <button class="btn-confirm" id="modal-confirm-btn">✓ Confirm &amp; Execute</button>
+        <button class="btn-override" id="modal-override-btn">✕ Override</button>
+      </div>
+
+      <!-- Override reason (hidden until Override clicked) -->
+      <div class="override-section" id="override-section">
+        <textarea
+          id="override-reason-input"
+          class="override-textarea"
+          placeholder="Provide a clear reason for overriding this recommendation (required)…"
+          rows="3"
+        ></textarea>
+        <button class="btn-submit-override" id="submit-override-btn">Submit Override with Reason</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN2GqT8=" crossorigin=""></script>
+
+  <!-- Dashboard JS -->
+  <script src="js/dashboard.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TerraPulse Citizen Copilot — Get personalised flood safety guidance and shelter information for Bengaluru." />
+  <title>TerraPulse — Citizen Copilot | Flood Assistance</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- TerraPulse Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <style>
+    /* Extra citizen-page styles */
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      background: var(--bg-primary);
+      min-height: 100vh;
+    }
+
+    /* Outer wrapper for the phone shell effect on desktop */
+    .citizen-outer {
+      width: 100%;
+      max-width: 500px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 80px rgba(0,212,255,0.08), 0 0 0 1px var(--border);
+    }
+
+    @media (min-width: 520px) {
+      body { background: #06090f; justify-content: center; }
+      .citizen-outer {
+        height: 92vh;
+        max-height: 820px;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: 0 0 100px rgba(0,212,255,0.10), 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px var(--border);
+      }
+    }
+
+    /* Nav header (above WA shell) */
+    .citizen-nav-bar {
+      background: rgba(10,14,26,0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .citizen-nav-logo {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .citizen-nav-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .citizen-nav-link {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid transparent;
+      transition: all var(--transition);
+    }
+
+    .citizen-nav-link:hover {
+      color: var(--accent);
+      border-color: var(--border-accent);
+    }
+
+    /* Location input modal overlay */
+    .location-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .location-card {
+      background: rgba(15,21,40,0.98);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: var(--shadow-card);
+      animation: modalIn 0.3s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.92) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .location-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .location-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .location-input {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color var(--transition);
+      margin-bottom: 12px;
+    }
+
+    .location-input:focus { border-color: var(--accent); }
+    .location-input::placeholder { color: var(--text-muted); }
+
+    .location-shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .location-shortcut {
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .location-shortcut:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0,212,255,0.06);
+    }
+
+    .location-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-loc-cancel {
+      flex: 1;
+      padding: 11px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-loc-cancel:hover { border-color: rgba(255,255,255,0.2); color: var(--text-primary); }
+
+    .btn-loc-submit {
+      flex: 2;
+      padding: 11px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #128c7e, #25d366);
+      border: none;
+      color: white;
+      font-family: var(--font-head);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-loc-submit:hover { box-shadow: 0 0 20px rgba(37,211,102,0.35); }
+  </style>
+</head>
+<body>
+
+  <div class="citizen-outer">
+
+    <!-- Top nav bar -->
+    <div class="citizen-nav-bar">
+      <span class="citizen-nav-logo">🌏 TerraPulse</span>
+      <div class="citizen-nav-links">
+        <a href="index.html" class="citizen-nav-link">📡 Dashboard</a>
+        <a href="registrar.html" class="citizen-nav-link">📋 Register</a>
+      </div>
+    </div>
+
+    <!-- WhatsApp Header -->
+    <div class="wa-header">
+      <a href="index.html" class="wa-header-back" title="Back to Dashboard">‹</a>
+      <div class="wa-avatar">🌊</div>
+      <div class="wa-contact-info">
+        <div class="wa-contact-name">TerraPulse Flood Assistant</div>
+        <div class="wa-contact-status">🟢 Online — Bengaluru monsoon response</div>
+      </div>
+      <div class="live-badge" style="font-size:0.65rem;padding:2px 8px 2px 6px;">
+        <div class="live-dot" style="width:6px;height:6px;"></div>
+        AI
+      </div>
+    </div>
+
+    <!-- Language selector -->
+    <div class="lang-selector-bar" id="lang-selector-bar" role="group" aria-label="Language selector">
+      <button class="lang-chip active" data-lang="en"  id="lang-en"  onclick="setLanguage('en')">🇬🇧 EN</button>
+      <button class="lang-chip"        data-lang="hi"  id="lang-hi"  onclick="setLanguage('hi')">🇮🇳 हि</button>
+      <button class="lang-chip"        data-lang="kn"  id="lang-kn"  onclick="setLanguage('kn')">ಕ KN</button>
+      <button class="lang-chip"        data-lang="ta"  id="lang-ta"  onclick="setLanguage('ta')">த TA</button>
+      <button class="lang-chip"        data-lang="te"  id="lang-te"  onclick="setLanguage('te')">తె TE</button>
+    </div>
+
+    <!-- Chat area -->
+    <div class="wa-chat-area" id="wa-chat-area" role="log" aria-live="polite"></div>
+
+    <!-- Quick replies -->
+    <div class="quick-replies" id="quick-replies-bar">
+      <button class="quick-reply" data-msg="Is my area flooded?">🌊 Is my area flooded?</button>
+      <button class="quick-reply" data-msg="Nearest shelter?">🏠 Nearest shelter?</button>
+      <button class="quick-reply" data-msg="I need help evacuating">🚨 Need evacuation help</button>
+      <button class="quick-reply" data-msg="Are roads open?">🛣️ Are roads open?</button>
+    </div>
+
+    <!-- Input area -->
+    <div class="wa-input-area">
+      <button class="wa-location-btn" id="wa-location-btn" title="Share your location / landmark" aria-label="Share location">📍</button>
+      <input
+        type="text"
+        id="wa-text-input"
+        class="wa-text-input"
+        placeholder="Type a message…"
+        maxlength="500"
+        autocomplete="off"
+        aria-label="Type your message"
+      />
+      <button class="wa-send-btn" id="wa-send-btn" aria-label="Send message">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Location input overlay (hidden by default) -->
+    <div class="location-overlay" id="location-overlay" style="display:none;">
+      <div class="location-card">
+        <h3>📍 Share your location</h3>
+        <p>Enter a landmark or area name so we can check flood status and find shelters near you.</p>
+        <input
+          type="text"
+          id="location-input-field"
+          class="location-input"
+          placeholder="e.g. Bellandur lake area, Koramangala 5th block…"
+          autocomplete="off"
+        />
+        <div class="location-shortcuts">
+          <button class="location-shortcut" data-loc="Bellandur lake area">Bellandur</button>
+          <button class="location-shortcut" data-loc="Koramangala 5th block">Koramangala</button>
+          <button class="location-shortcut" data-loc="HSR Layout sector 4">HSR Layout</button>
+          <button class="location-shortcut" data-loc="Whitefield IT corridor">Whitefield</button>
+          <button class="location-shortcut" data-loc="BTM Layout 2nd stage">BTM Layout</button>
+          <button class="location-shortcut" data-loc="Sarjapur road">Sarjapur</button>
+        </div>
+        <div class="location-btns">
+          <button class="btn-loc-cancel" id="btn-loc-cancel">Cancel</button>
+          <button class="btn-loc-submit" id="btn-loc-submit">📍 Share Location</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /citizen-outer -->
+
+  <!-- Citizen JS -->
+  <script src="js/citizen.js"></script>
+
+</body>
+</html>
