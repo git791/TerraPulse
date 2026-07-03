@@ -288,7 +288,7 @@ async function sendCitizenMessage(message) {
     shelters = Array.isArray(data.shelter_info) ? data.shelter_info : [data.shelter_info];
   }
 
-  addBotMessage(data.response || 'I'm processing your request. Please try again.', shelters);
+  addBotMessage(data.response || "I'm processing your request. Please try again.", shelters);
 
   isBotTyping = false;
   if (sendBtn) sendBtn.disabled = false;

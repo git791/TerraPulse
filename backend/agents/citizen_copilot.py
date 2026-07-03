@@ -296,15 +296,18 @@ async def chat_citizen_copilot(
 
     # ── Call Gemini API ───────────────────────────────────────────────────
     try:
-        import google.generativeai as genai
+        from google import genai
+        from google.genai import types
 
-        genai.configure(api_key=settings.GEMINI_API_KEY)
-        model = genai.GenerativeModel(
-            model_name=settings.GEMINI_MODEL,
-            system_instruction=SYSTEM_PROMPT,
+        client = genai.Client(api_key=settings.GEMINI_API_KEY)
+        
+        response = client.models.generate_content(
+            model=settings.GEMINI_MODEL,
+            contents=full_prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT,
+            )
         )
-
-        response = model.generate_content(full_prompt)
         response_text = response.text
 
     except Exception as exc:

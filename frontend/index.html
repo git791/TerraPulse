@@ -73,34 +73,7 @@
       <!-- ══ LEFT COLUMN ══════════════════════════════════════ -->
       <aside class="dashboard-left">
 
-        <!-- Stats 4-card grid (spans full top) -->
-        <div class="stats-grid" id="stats-grid" style="flex-shrink:0;">
-          <!-- Cards inserted by JS; show skeleton placeholders -->
-          <div class="stat-card accent-cyan" id="stat-total">
-            <div class="stat-icon">🗂️</div>
-            <div class="stat-label">Total Grid Cells</div>
-            <div class="stat-value" id="stat-total-val">—</div>
-            <div class="stat-sub">Bengaluru metro area</div>
-          </div>
-          <div class="stat-card accent-red" id="stat-danger">
-            <div class="stat-icon">🚨</div>
-            <div class="stat-label">Critical / High Risk</div>
-            <div class="stat-value" id="stat-danger-val">—</div>
-            <div class="stat-sub" id="stat-danger-sub">zones active</div>
-          </div>
-          <div class="stat-card accent-yellow" id="stat-medium">
-            <div class="stat-icon">⚠️</div>
-            <div class="stat-label">Medium Risk</div>
-            <div class="stat-value" id="stat-medium-val">—</div>
-            <div class="stat-sub">cells under watch</div>
-          </div>
-          <div class="stat-card accent-green" id="stat-hh">
-            <div class="stat-icon">🏠</div>
-            <div class="stat-label">Registered Vulnerable HH</div>
-            <div class="stat-value" id="stat-hh-val">—</div>
-            <div class="stat-sub">households tracked</div>
-          </div>
-        </div>
+
 
         <!-- Top Risks panel -->
         <div class="left-panel" id="top-risks-panel" style="flex:1;min-height:0;">
@@ -142,6 +115,34 @@
 
       <!-- ══ CENTER COLUMN ════════════════════════════════════ -->
       <section class="dashboard-center">
+
+        <!-- Stats 4-card grid (now spans top of map) -->
+        <div class="stats-grid" id="stats-grid" style="flex-shrink:0; margin-bottom: var(--space-md);">
+          <div class="stat-card accent-cyan" id="stat-total">
+            <div class="stat-icon">🗂️</div>
+            <div class="stat-label">Total Grid Cells</div>
+            <div class="stat-value" id="stat-total-val">—</div>
+            <div class="stat-sub">Bengaluru metro area</div>
+          </div>
+          <div class="stat-card accent-red" id="stat-danger">
+            <div class="stat-icon">🚨</div>
+            <div class="stat-label">Critical / High Risk</div>
+            <div class="stat-value" id="stat-danger-val">—</div>
+            <div class="stat-sub" id="stat-danger-sub">zones active</div>
+          </div>
+          <div class="stat-card accent-yellow" id="stat-medium">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-label">Medium Risk</div>
+            <div class="stat-value" id="stat-medium-val">—</div>
+            <div class="stat-sub">cells under watch</div>
+          </div>
+          <div class="stat-card accent-green" id="stat-hh">
+            <div class="stat-icon">🏠</div>
+            <div class="stat-label">Registered Vulnerable HH</div>
+            <div class="stat-value" id="stat-hh-val">—</div>
+            <div class="stat-sub">households tracked</div>
+          </div>
+        </div>
 
         <!-- Map container -->
         <div class="map-container" id="map-container" style="flex:1;min-height:500px;">
@@ -235,7 +236,7 @@
   </div>
 
   <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN2GqT8=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <!-- Dashboard JS -->
   <script src="js/dashboard.js"></script>
