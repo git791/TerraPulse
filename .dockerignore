@@ -1,0 +1,43 @@
+# Secrets and environment configurations
+.env
+.env.local
+.env.*
+
+# Python environment and cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-wheel-metadata/
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Git and docker config
+.git
+.gitignore
+.dockerignore
+Dockerfile
+
+# Hackathon / design documents
+TerraPulse_PRD.md
+TerraPulse_Technical_Design.md
+README.md
+task.md
+walkthrough.md
+implementation_plan.md

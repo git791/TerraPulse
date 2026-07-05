@@ -5,8 +5,12 @@ All tables are created fresh on startup; data is regenerated each run.
 import sqlite3
 import json
 import threading
+import logging
 from datetime import datetime
 from typing import Optional
+from backend.config import settings
+
+logger = logging.getLogger("terrapulse.db")
 
 # ── Single shared in-memory connection (thread-safe via check_same_thread=False) ──
 _connection: Optional[sqlite3.Connection] = None
@@ -25,7 +29,20 @@ def get_db() -> sqlite3.Connection:
 
 
 def init_db() -> None:
-    """Create all tables in the shared in-memory SQLite database."""
+    """Create all tables in the shared in-memory SQLite database or BigQuery."""
+    if settings.USE_BIGQUERY:
+        try:
+            from backend.db.bigquery_db import init_bq
+            init_bq()
+            return
+        except Exception as exc:
+            logger.warning(
+                f"⚠️ BigQuery initialization failed: {exc}. "
+                f"Falling back to local SQLite in-memory database for demo."
+            )
+            # Temporarily override setting in memory so other calls use SQLite
+            settings.USE_BIGQUERY = False
+
     global _connection
     with _lock:
         _connection = sqlite3.connect(":memory:", check_same_thread=False)
@@ -95,6 +112,11 @@ def _create_tables(conn: sqlite3.Connection) -> None:
 
 def upsert_grid_cell(data: dict) -> None:
     """Insert or replace a grid cell record."""
+    if settings.USE_BIGQUERY:
+        from backend.db.bigquery_db import upsert_grid_cell_bq
+        upsert_grid_cell_bq(data)
+        return
+
     conn = get_db()
     with _lock:
         conn.execute(
@@ -113,6 +135,10 @@ def upsert_grid_cell(data: dict) -> None:
 
 def get_all_grid_cells() -> list[dict]:
     """Return all grid cells as a list of dicts."""
+    if settings.USE_BIGQUERY:
+        from backend.db.bigquery_db import get_all_grid_cells_bq
+        return get_all_grid_cells_bq()
+
     conn = get_db()
     cursor = conn.execute("SELECT * FROM grid_features ORDER BY resilience_score DESC")
     return [dict(row) for row in cursor.fetchall()]
@@ -120,6 +146,10 @@ def get_all_grid_cells() -> list[dict]:
 
 def get_top_risk_cells(n: int = 10) -> list[dict]:
     """Return the top-N cells sorted by resilience_score descending (highest risk first)."""
+    if settings.USE_BIGQUERY:
+        from backend.db.bigquery_db import get_top_risk_cells_bq
+        return get_top_risk_cells_bq(n)
+
     conn = get_db()
     cursor = conn.execute(
         "SELECT * FROM grid_features ORDER BY resilience_score DESC LIMIT ?", (n,)
@@ -133,6 +163,11 @@ def get_top_risk_cells(n: int = 10) -> list[dict]:
 
 def insert_recommendation(rec: dict) -> None:
     """Persist a new recommendation record (status defaults to PENDING)."""
+    if settings.USE_BIGQUERY:
+        from backend.db.bigquery_db import insert_recommendation_bq
+        insert_recommendation_bq(rec)
+        return
+
     conn = get_db()
     with _lock:
         conn.execute(
@@ -156,6 +191,11 @@ def update_recommendation_status(
     override_reason: Optional[str] = None,
 ) -> None:
     """Update the status of an existing recommendation."""
+    if settings.USE_BIGQUERY:
+        from backend.db.bigquery_db import update_recommendation_status_bq
+        update_recommendation_status_bq(rec_id, status, actioned_by, override_reason)
+        return
+
     conn = get_db()
     actioned_at = datetime.utcnow().isoformat() + "Z"
     with _lock:
@@ -175,6 +215,10 @@ def update_recommendation_status(
 
 def get_pending_recommendation(rec_id: str) -> Optional[dict]:
     """Fetch a single recommendation by ID; returns None if not found."""
+    if settings.USE_BIGQUERY:
+        from backend.db.bigquery_db import get_pending_recommendation_bq
+        return get_pending_recommendation_bq(rec_id)
+
     conn = get_db()
     cursor = conn.execute(
         "SELECT * FROM recommendations_log WHERE rec_id = ?", (rec_id,)
@@ -189,6 +233,11 @@ def get_pending_recommendation(rec_id: str) -> Optional[dict]:
 
 def insert_household(data: dict) -> None:
     """Insert a new household registration."""
+    if settings.USE_BIGQUERY:
+        from backend.db.bigquery_db import insert_household_bq
+        insert_household_bq(data)
+        return
+
     conn = get_db()
     with _lock:
         conn.execute(
@@ -207,6 +256,10 @@ def insert_household(data: dict) -> None:
 
 def count_households() -> int:
     """Return total registered households."""
+    if settings.USE_BIGQUERY:
+        from backend.db.bigquery_db import count_households_bq
+        return count_households_bq()
+
     conn = get_db()
     cursor = conn.execute("SELECT COUNT(*) FROM accessibility_registry")
     return cursor.fetchone()[0]
@@ -218,6 +271,11 @@ def count_households() -> int:
 
 def upsert_citizen_session(session_id: str, language: str, hex_id: Optional[str]) -> None:
     """Create or update a citizen chat session."""
+    if settings.USE_BIGQUERY:
+        from backend.db.bigquery_db import upsert_citizen_session_bq
+        upsert_citizen_session_bq(session_id, language, hex_id)
+        return
+
     conn = get_db()
     created_at = datetime.utcnow().isoformat() + "Z"
     with _lock:
@@ -236,6 +294,10 @@ def upsert_citizen_session(session_id: str, language: str, hex_id: Optional[str]
 
 def get_citizen_session(session_id: str) -> Optional[dict]:
     """Retrieve a citizen session by ID; returns None if not found."""
+    if settings.USE_BIGQUERY:
+        from backend.db.bigquery_db import get_citizen_session_bq
+        return get_citizen_session_bq(session_id)
+
     conn = get_db()
     cursor = conn.execute(
         "SELECT * FROM citizen_sessions WHERE session_id = ?", (session_id,)

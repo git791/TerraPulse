@@ -20,6 +20,7 @@ class Settings:
 
     # ── Database ───────────────────────────────────────────────────────────────
     USE_BIGQUERY: bool = os.getenv("USE_BIGQUERY", "false").lower() == "true"
+    GCP_PROJECT_ID: str = os.getenv("GCP_PROJECT_ID", "pulse-499910")
 
     # ── Human-in-the-Loop ──────────────────────────────────────────────────────
     HUMAN_IN_THE_LOOP_REQUIRED: bool = (
